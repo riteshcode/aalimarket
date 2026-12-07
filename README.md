@@ -88,3 +88,14 @@ order — admin can then mark it delivered from the Orders page.
 - Product ka `slug` aur coupon ka `code` create ke baad edit nahi hota (backend update schema accept nahi karta), isliye edit form me locked hain.
 - Banner `link` me `/category/<slug>` ya `/products/<slug>` daalo — frontend inhe sahi page par map karta hai.
 - Role/user management backend me nahi hai — naye admin `npm run seed` ya DB se banenge.
+
+## Scan product (photo se product entry)
+
+Admin → Products → **Scan product**. Phone ki photo se naam (English + Hindi), brand, MRP aur pack size apne aap bhar jaate hain.
+
+- OCR phone ke browser mein hi chalta hai (Tesseract.js) — koi server, koi AI, koi kharcha nahi.
+- Engine + English/Hindi language files `public/ocr/` mein hote hain. Yeh folder `npm run dev` / `npm run build` se pehle
+  `scripts/copy-ocr-files.js` apne aap node_modules se bana deta hai (git mein nahi jaata).
+- Pehli baar ~8 MB download hota hai, uske baad browser cache se turant chalta hai. Customers ko yeh kabhi download nahi hota.
+- Rules `src/admin/scan/parseLabel.js` mein hain (tests: `parseLabel.test.js`). Naya pack format na pakde to wahan pattern jodo.
+- Selling price, stock aur category staff khud bharta hai; kuch bhi bina "Save" dabaye store mein nahi jaata.

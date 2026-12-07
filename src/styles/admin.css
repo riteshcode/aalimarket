@@ -241,3 +241,17 @@
 .refund-admin { display: grid; gap: 10px; }
 .refund-admin .card__head { margin-bottom: 0; }
 .refund-admin .history .pill { margin-left: 4px; }
+
+/* Scan product (photo -> draft) */
+.scan-slots { display: flex; flex-wrap: wrap; gap: 10px; }
+.scan-slot { width: 120px; height: 120px; border-radius: var(--r-md); position: relative; border: 1.5px dashed #b9bed6; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.scan-slot:hover { border-color: var(--indigo); color: var(--indigo); }
+.scan-slot.has-photo { border: 1px solid var(--line); background: #fff; overflow: hidden; cursor: default; }
+.scan-slot img { width: 100%; height: 100%; object-fit: cover; }
+.scan-slot__remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(21, 25, 51, 0.75); color: #fff; display: grid; place-items: center; }
+.scan-progress { display: grid; gap: 6px; }
+.scan-progress::before { content: ''; grid-area: 1 / 1; height: 6px; border-radius: 3px; background: var(--indigo-soft); }
+.scan-progress__bar { grid-area: 1 / 1; height: 6px; border-radius: 3px; background: var(--indigo); transition: width 0.3s; }
+.scan-note { background: var(--haldi-soft); border-radius: var(--r-md); padding: 12px 14px; display: grid; gap: 6px; }
+.scan-note ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.scan-note li { display: flex; gap: 6px; align-items: center; font-size: 0.88rem; }

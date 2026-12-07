@@ -51,7 +51,7 @@ export function Toggle({ checked, onChange, label }) {
 }
 
 // Upload response shape isn't documented — pull URLs out of common variants
-function extractUrls(data) {
+export function extractUrls(data) {
   const list = Array.isArray(data) ? data : data?.urls || data?.images || data?.files || (data ? [data] : []);
   return list.map((x) => (typeof x === 'string' ? x : x.url || x.path || x.location)).filter(Boolean);
 }

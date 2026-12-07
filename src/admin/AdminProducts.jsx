@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Search, RotateCcw, Download, Upload, Zap, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, RotateCcw, Download, Upload, Zap, X, ScanText, TriangleAlert } from 'lucide-react';
 import { adminApi } from '../api/endpoints';
 import { useFetch } from '../lib/useFetch';
 import { useLang } from '../context/LangContext';
@@ -18,6 +18,7 @@ function priceRange(p) {
 import ProductImage from '../components/ProductImage';
 import { Spinner, ErrorState } from '../components/States';
 import { Drawer, BilingualInput, ImageUploader, Toggle, ConfirmButton } from './AdminUi';
+import ScanProduct from './scan/ScanProduct';
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
@@ -103,14 +104,42 @@ function VariantEditor({ rows, onChange }) {
   );
 }
 
-function ProductForm({ product, categories, onSaved, onCancel }) {
+// Draft from "Scan product" -> starting values for a new product
+function draftToProduct(draft) {
+  const titleEn = draft.titleEn || '';
+  const titleHi = draft.titleHi || '';
+  const unit = draft.unit || '';
+  return {
+    title: { en: titleEn, hi: titleHi },
+    slug: slugify(`${titleEn} ${unit}`),
+    description: {
+      en: titleEn ? `${titleEn}${unit ? `, ${unit} pack` : ''}.` : '',
+      hi: titleHi ? `${titleHi}${unit ? `, ${unit} पैक` : ''}।` : '',
+    },
+    brand: draft.brand || '',
+    images: draft.images || [],
+    mrp: draft.mrp || '',
+    unit,
+  };
+}
+
+function ProductForm({ product, draft, categories, onSaved, onCancel }) {
   const toast = useToast();
   const isEdit = Boolean(product);
   const hadVariants = Boolean(product?.variants?.length);
   const [saving, setSaving] = useState(false);
 
+  const fromScan = draft ? draftToProduct(draft) : null;
+
   // Prices are shown in rupees in the form and sent to the API in paise
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(fromScan ? {
+    ...fromScan,
+    category: '', // staff picks it — a wrong guess would put the product on the wrong shelf
+    price: '',
+    stock: 0,
+    tags: '',
+    isActive: true,
+  } : {
     title: product?.title || { en: '', hi: '' },
     slug: product?.slug || '',
     description: product?.description || { en: '', hi: '' },
@@ -180,6 +209,17 @@ function ProductForm({ product, categories, onSaved, onCancel }) {
 
   return (
     <form className="form-grid" onSubmit={submit}>
+      {draft && (
+        <div className="field--full scan-note">
+          <strong>Photo se bhara gaya — save karne se pehle ek baar check karein.</strong>
+          {draft.warnings.length > 0 && (
+            <ul>
+              {draft.warnings.map((w) => <li key={w}><TriangleAlert size={14} /> {w}</li>)}
+            </ul>
+          )}
+          <span className="small">Selling price, stock aur category aapko bharni hai.</span>
+        </div>
+      )}
       <BilingualInput label="Product name" value={form.title} required onChange={(v) => {
         set('title', v);
         if (!isEdit) set('slug', slugify(v.en || ''));
@@ -248,7 +288,7 @@ function ProductForm({ product, categories, onSaved, onCancel }) {
       </div>
       <div className="row-end field--full">
         <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>
-        <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create product'}</button>
+        <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : isEdit ? 'Save changes' : draft ? 'Save & agla product' : 'Create product'}</button>
       </div>
     </form>
   );
@@ -319,6 +359,8 @@ export default function AdminProducts() {
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // null | 'new' | product
+  const [scanning, setScanning] = useState(false);
+  const [draft, setDraft] = useState(null); // product draft read from photos
   const [quickEdit, setQuickEdit] = useState(false);
   const [changes, setChanges] = useState({}); // { [id]: { price, mrp, stock } } in ₹ / units, as typed
   const [savingBulk, setSavingBulk] = useState(false);
@@ -426,6 +468,7 @@ export default function AdminProducts() {
               <Zap size={16} /> Quick edit
             </button>
           )}
+          <button className="btn btn--ghost btn--sm" onClick={() => setScanning(true)}><ScanText size={16} /> Scan product</button>
           <button className="btn btn--primary" onClick={() => setEditing('new')}><Plus size={18} /> Add product</button>
         </div>
       </div>
@@ -541,6 +584,23 @@ export default function AdminProducts() {
       {importing && (
         <Drawer title="Import products from CSV" onClose={() => setImporting(false)}>
           <ImportForm onDone={() => products.reload()} />
+        </Drawer>
+      )}
+
+      {scanning && (
+        <Drawer title="Photo se product banao" onClose={() => setScanning(false)}>
+          <ScanProduct onDraft={(d) => { setScanning(false); setDraft(d); }} />
+        </Drawer>
+      )}
+
+      {draft && (
+        <Drawer title="Check & save" onClose={() => setDraft(null)}>
+          <ProductForm
+            draft={draft}
+            categories={categoryList}
+            onCancel={() => setDraft(null)}
+            onSaved={() => { setDraft(null); products.reload(); setScanning(true); }}
+          />
         </Drawer>
       )}
 

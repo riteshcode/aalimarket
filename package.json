@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "predev": "node scripts/copy-ocr-files.js",
+    "dev": "node init && vite",
+    "prebuild": "node scripts/copy-ocr-files.js",
+    "build": "node init && vite build",
     "preview": "vite preview --port 4173",
     "lint": "eslint src",
     "format": "prettier --write src",
@@ -16,10 +18,13 @@
     "lucide-react": "0.460.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.28.0"
+    "react-router-dom": "6.28.0",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
     "@vitejs/plugin-react": "4.3.4",
     "eslint": "^9.17.0",
     "eslint-plugin-react": "^7.37.2",
